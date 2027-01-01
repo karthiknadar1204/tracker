@@ -57,11 +57,9 @@ export async function processPR(prUrl: string): Promise<void> {
 
     console.log("Diff response:", diffResponse.status, diffResponse.statusText);
     const diff = diffResponse.data;
-    console.log("Diff:", diff);
 
     // Parse diff changes
     const changes = parseDiff(diff);
-    console.log("Changes:", changes);
     if (changes.length === 0) {
       await postFeedback(prUrl, "No significant changes detected in this PR.");
       return;
@@ -69,7 +67,6 @@ export async function processPR(prUrl: string): Promise<void> {
 
     // AI analysis for PR
     const feedback = await analyzeDiff(changes);
-    console.log("Feedback:", feedback);
 
     // Generate Mermaid diagrams
     const changeFlowchart = generateChangeFlowchart(changes);
@@ -81,10 +78,9 @@ export async function processPR(prUrl: string): Promise<void> {
       `### PR Analysis\n\n${feedback}\n\n### Change Flowchart\n\`\`\`mermaid\n${changeFlowchart}\n\`\`\`\n\n`
     );
 
-    console.log("Feedback posted:", feedBackData);
     return feedBackData;
   } catch (error) {
-    console.error("PR processing failed:", error);
+    console.error("PR processing failed", axios.isAxiosError(error) ? error.response?.status : "unknown");
     throw error;
   }
 }

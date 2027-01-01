@@ -22,7 +22,6 @@ export async function postFeedback(
 
   const commentUrl = `https://api.github.com/repos/${user}/${repo}/issues/${prNumber}/comments`;
   console.log("Comment URL:", commentUrl);
-  console.log("GitHub Token:", githubToken);
   try { 
     const { data } = await axios.post(
       commentUrl,
@@ -35,10 +34,8 @@ export async function postFeedback(
       }
     );
 
-    console.log("Feedback posted:", data);
     return data;
   } catch (error) {
-    console.error("Failed to post feedback:", error);
-    console.error(JSON.stringify(error, null, 2));
+    console.error("Failed to post feedback", axios.isAxiosError(error) ? error.response?.status : "unknown");
   }
 }

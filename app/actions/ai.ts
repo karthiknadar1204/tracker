@@ -1,19 +1,12 @@
-import { grokClient } from "@/lib/grok";
+import OpenAI from "openai";
 
-/**
- * Generates AI-based content using Grok AI with streaming.
- * @param prompt The input prompt for AI.
- * @param modelId The Grok model to use (default: "grok-3-beta").
- * @returns AI-generated text output.
- */
 export async function generateAIContent(
   prompt: string,
   modelId: string = "gpt-4o-mini"
 ): Promise<string> {
   try {
-    let fullResponse = "";
-    
-    const stream = await grokClient.chat.completions.create({
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const stream = await openai.chat.completions.create({
       model: modelId,
       messages: [
         { 
@@ -30,25 +23,18 @@ export async function generateAIContent(
       stream: true
     });
 
+    let fullResponse = "";
     for await (const chunk of stream) {
-      const content = chunk.choices[0]?.delta?.content || "";
-      fullResponse += content;
-      console.log("Streaming chunk:", content);
+      fullResponse += chunk.choices[0]?.delta?.content ?? "";
     }
 
-    console.log("Full AI Response:", fullResponse);
     return fullResponse.trim() || "AI response was empty.";
   } catch (error) {
-    console.error("Grok AI Error:", error);
+    console.error("OpenAI review failed", error instanceof OpenAI.APIError ? error.status : "unknown");
     return "Error generating AI response. Please try again.";
   }
 }
 
-/**
- * Creates a structured system prompt for AI code analysis.
- * @param changes List of code changes (file name, type, and code snippet).
- * @returns A detailed system prompt for AI analysis.
- */
 export function generateCodeReviewPrompt(
   changes: { file: string; type: string; line: string }[]
 ): string {
@@ -71,11 +57,6 @@ Below is the list of changes:\n\n`;
   return prompt;
 }
 
-/**
- * Analyzes code changes using Grok AI and provides feedback.
- * @param changes List of code changes to analyze.
- * @returns AI-generated analysis of the code changes.
- */
 export async function analyzeDiff(
   changes: { file: string; type: string; line: string }[]
 ): Promise<string> {

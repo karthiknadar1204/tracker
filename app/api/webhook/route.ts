@@ -5,7 +5,6 @@ import { processPR } from "@/app/actions/pr";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    console.log("Webhook payload:", body);
 
     // Validate webhook secret
     const signature = req.headers.get("X-Hub-Signature-256") || "";
@@ -41,8 +40,8 @@ export async function POST(req: NextRequest) {
       { message: "Webhook processed successfully" },
       { status: 200 }
     );
-  } catch (error) {
-    console.error("Webhook processing error:", error);
+  } catch {
+    console.error("Webhook processing failed");
     return NextResponse.json(
       { message: "Internal Server Error" },
       { status: 500 }
